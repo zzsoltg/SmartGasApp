@@ -9,7 +9,7 @@
 ## 🚀 Local run
 
 ```bash
-git clone https://github.com/webfejlesztesi-keretrendszerek-2026/projektmunka-zzsoltg.git
+git clone https://github.com/zzsoltg/SmartGasApp.git
 cd src/SmartGasApp
 dotnet restore
 dotnet run --project SmartGasApp.Blazor/SmartGasApp.Blazor.csproj
