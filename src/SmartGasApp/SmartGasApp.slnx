@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SmartGasApp.Blazor/SmartGasApp.Blazor.csproj" />
+  <Project Path="SmartGasApp.Tests/SmartGasApp.Tests.csproj" />
+</Solution>

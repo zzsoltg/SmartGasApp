@@ -1,0 +1,27 @@
+@page "/Account/ResendEmailConfirmation"
+
+<PageTitle>Megerősítő email újraküldése</PageTitle>
+
+<h1>Megerősítő email újraküldése</h1>
+
+<div class="dashboard-grid">
+    <section class="card" aria-labelledby="resend-email-heading">
+        <h2 id="resend-email-heading">Add meg az email címed.</h2>
+        <StatusMessage Message="@message" />
+        <EditForm Model="Input" FormName="resend-email-confirmation" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            
+            <div class="flex-column gap-3">
+                <div>
+                    <label for="Input.Email" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Email</label>
+                    <InputText @bind-Value="Input.Email" id="Input.Email" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" aria-required="true" placeholder="nev@pelda.hu" />
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />
+                </div>
+                <div style="margin-top: var(--space-2);">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Újraküldés</button>
+                </div>
+            </div>
+        </EditForm>
+    </section>
+</div>

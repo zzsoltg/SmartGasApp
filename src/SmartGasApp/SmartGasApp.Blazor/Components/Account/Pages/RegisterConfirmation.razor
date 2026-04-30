@@ -1,0 +1,24 @@
+@page "/Account/RegisterConfirmation"
+
+<PageTitle>Regisztráció megerősítése</PageTitle>
+
+<h1>Regisztráció megerősítése</h1>
+
+<div class="dashboard-grid">
+    <section class="card" aria-labelledby="register-confirm-heading">
+        <h2 id="register-confirm-heading" class="visually-hidden">Megerősítés állapota</h2>
+        <StatusMessage Message="@statusMessage" />
+
+        @if (emailConfirmationLink is not null)
+        {
+            <p>
+                Ebben az alkalmazásban jelenleg nincs valódi email küldő regisztrálva.
+                Ideálisan egy emailt kaptál volna a következő linkkel: <a href="@emailConfirmationLink">Kattints ide a fiókod megerősítéséhez</a>
+            </p>
+        }
+        else
+        {
+            <p role="alert">Kérjük, ellenőrizd az email fiókodat a regisztráció megerősítéséhez.</p>
+        }
+    </section>
+</div>

@@ -1,0 +1,63 @@
+@using SmartGasApp.Blazor.Data
+@using SmartGasApp.Blazor.Shared
+@using SmartGasApp.Blazor.Repository.Interface
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+
+<section class="card" aria-labelledby="meter-summary-heading">
+    <h2 id="meter-summary-heading">Gázórák áttekintése</h2>
+    
+    @if (Meters == null)
+    {
+        <p aria-live="polite">Adatok betöltése...</p>
+    }
+    else if (Meters.Count == 0)
+    {
+        <p>Nincs regisztrált gázóra.</p>
+        <a href="gazorak" class="btn btn-primary" aria-label="Új gázóra hozzáadása">Új óra felvétele</a>
+    }
+    else
+    {
+        <div class="flex-column gap-3">
+            @foreach (var meter in Meters)
+            {
+                <div style="border: 1px solid var(--color-secondary); padding: var(--space-3); border-radius: var(--radius-sm);">
+                    <p style="margin: 0; font-weight: bold;">@meter.Location</p>
+                    <p style="margin: 0;"><strong>Gyári szám:</strong> @meter.SerialNumber</p>
+                    <p style="margin: 0;"><strong>Aktuális állás:</strong> @meter.CurrentRead m³</p>
+                    <p style="margin: 0;"><strong>Cím:</strong> @meter.Address.City, @meter.Address.StreetAndHouseNumber</p>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Inject]
+    public IGasMeterRepository GasMeterRepository { get; set; } = default!;
+
+    [Inject]
+    public AuthenticationStateProvider AuthStateProvider { get; set; } = default!;
+
+    private List<MeterViewModel> Meters { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!string.IsNullOrEmpty(userId))
+        {
+            var meters = await GasMeterRepository.GetGasMetersByCustomerIdAsync(userId);
+            Meters = meters.Select(m => new MeterViewModel
+            {
+                Id = m.Id,
+                Location = m.Location,
+                SerialNumber = m.SerialNumber,
+                CurrentRead = m.InitialReading,
+                AddressId = m.AddressId,
+                Address = m.Address
+            }).ToList();
+        }
+    }
+}

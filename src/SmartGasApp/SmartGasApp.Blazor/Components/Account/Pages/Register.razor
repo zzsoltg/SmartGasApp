@@ -1,0 +1,37 @@
+@page "/Account/Register"
+
+<PageTitle>Regisztráció</PageTitle>
+
+<h1>Regisztráció</h1>
+
+<div class="dashboard-grid" style="display: flex; justify-content: center;">
+    <section class="card" aria-labelledby="register-form-heading">
+        <StatusMessage Message="@Message" />
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+            <DataAnnotationsValidator />
+            <h2 id="register-form-heading">Új fiók létrehozása</h2>
+            <ValidationSummary class="text-danger" role="alert" />
+            
+            <div class="flex-column gap-3">
+                <div>
+                    <label for="Input.Email" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Email</label>
+                    <InputText @bind-Value="Input.Email" id="Input.Email" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="username" aria-required="true" placeholder="nev@pelda.hu" />
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />
+                </div>
+                <div>
+                    <label for="Input.Password" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Jelszó</label>
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="new-password" aria-required="true" placeholder="jelszó" />
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                </div>
+                <div>
+                    <label for="Input.ConfirmPassword" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Jelszó megerősítése</label>
+                    <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="new-password" aria-required="true" placeholder="jelszó" />
+                    <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+                </div>
+                <div style="margin-top: var(--space-2);">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Regisztráció</button>
+                </div>
+            </div>
+        </EditForm>
+    </section>
+</div>

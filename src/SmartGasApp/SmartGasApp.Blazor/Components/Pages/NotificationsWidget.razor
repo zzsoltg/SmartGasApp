@@ -1,0 +1,75 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using SmartGasApp.Blazor.Data
+@using SmartGasApp.Blazor.Repository.Interface
+@inject AuthenticationStateProvider AuthStateProvider
+@inject INotificationRepository NotificationRepository
+
+<section class="card" aria-labelledby="notifications-heading">
+    <h2 id="notifications-heading">Értesítések</h2>
+    
+    @if (Notifications == null)
+    {
+        <p aria-live="polite">Értesítések betöltése...</p>
+    }
+    else if (Notifications.Count == 0)
+    {
+        <p>Nincsenek új értesítések.</p>
+    }
+    else
+    {
+        <ul style="list-style: none; padding: 0; margin: 0;" class="flex-column gap-3">
+            @foreach (var notification in Notifications)
+            {
+                <li style="border-left: 4px solid var(--color-info); padding-left: var(--space-2);">
+                    <p style="margin: 0; font-weight: bold;">@(GetTitleForType(notification.Type))</p>
+                    <p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted);">
+                        @notification.CreatedAt.ToShortDateString() - @notification.Message
+                    </p>
+                    <div style="margin-top: var(--space-1);">
+                        <button class="btn btn-primary" style="font-size: var(--font-size-sm); padding: var(--space-1) var(--space-2); min-height: auto;" @onclick="() => MarkAsRead(notification)">Olvasottnak jelöl</button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private List<Notification> Notifications { get; set; } = new();
+    private string _userId = String.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        _userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+
+        if (!string.IsNullOrEmpty(_userId))
+        {
+            var notes = await NotificationRepository.GetUnreadNotificationsByCustomerIdAsync(_userId);
+            Notifications = notes.Take(5).ToList();
+        }
+    }
+
+    private async Task MarkAsRead(Notification note)
+    {
+        if (!note.IsRead)
+        {
+            await NotificationRepository.MarkAsReadAsync(note.Id);
+            note.IsRead = true;
+            Notifications.Remove(note);
+        }
+    }
+
+    private string GetTitleForType(NotificationType type)
+    {
+        return type switch
+        {
+            NotificationType.System => "Rendszerüzenet",
+            NotificationType.Approval => "Jóváhagyva",
+            NotificationType.Rejection => "Elutasítva",
+            NotificationType.Deadline => "Határidő",
+            _ => "Értesítés"
+        };
+    }
+}

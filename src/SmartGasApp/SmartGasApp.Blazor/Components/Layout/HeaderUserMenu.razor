@@ -1,0 +1,18 @@
+<div class="user-menu" aria-label="Felhasználói menü">
+    <AuthorizeView>
+        <Authorized>
+            <a href="Account/Manage" class="btn" aria-label="Profil szerkesztése: @context.User.Identity?.Name">
+                Profil
+            </a>
+            <form action="Account/Logout" method="post" style="display:inline;">
+                <AntiforgeryToken />
+                <input type="hidden" name="ReturnUrl" value="" />
+                <button type="submit" class="btn" style="background-color: var(--color-danger); color: white;" aria-label="Kijelentkezés">Kijelentkezés</button>
+            </form>
+        </Authorized>
+        <NotAuthorized>
+            <a href="Account/Register" class="btn">Regisztráció</a>
+            <a href="Account/Login" class="btn btn-primary">Bejelentkezés</a>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>

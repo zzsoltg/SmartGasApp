@@ -1,0 +1,21 @@
+@page "/admin"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = SmartGasApp.Blazor.Utility.SD.Role_Admin)]
+
+
+<PageTitle>Admin Panel - SmartGasApp</PageTitle>
+
+<h1>Adminisztráció</h1>
+
+<div class="dashboard-grid">
+    <section class="card" aria-labelledby="admin-submissions-heading">
+        <h2 id="admin-submissions-heading">Függő bejelentések</h2>
+        <p> @_pendingReadingsCount új beküldött mérőállás vár jóváhagyásra.</p>
+        <button @onclick="OnListReadings" class="btn btn-primary" style="margin-top: var(--space-2);">Bejelentések kezelése</button>
+    </section>
+
+    <section class="card" aria-labelledby="admin-users-heading">
+        <h2 id="admin-users-heading">Felhasználók</h2>
+        <p>@_usersCount aktív felhasználó a rendszerben.</p>
+        <button @onclick="OnListUsers" class="btn btn-primary" style="margin-top: var(--space-2);">Felhasználók listája</button>
+    </section>
+</div>

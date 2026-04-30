@@ -1,0 +1,14 @@
+﻿@page "/not-found"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@layout Layout.MainLayout
+
+<section class="card" aria-labelledby="not-found-heading">
+    <h1 id="not-found-heading" style="color: var(--color-danger);">404 - Az oldal nem található</h1>
+    <p>A keresett oldal nem található vagy áthelyezésre került.</p>
+    
+    <div style="margin-top: var(--space-4);">
+        <a href="/" class="btn btn-primary" aria-label="Vissza a főoldalra">
+            Vissza a főoldalra
+        </a>
+    </div>
+</section>

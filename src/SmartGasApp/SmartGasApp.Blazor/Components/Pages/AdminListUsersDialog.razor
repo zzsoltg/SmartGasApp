@@ -1,0 +1,38 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using SmartGasApp.Blazor.Data
+
+@inject UserManager<ApplicationUser> UserManager
+
+<RadzenDataGrid TItem="UserViewModel" Data="@Users" class="custom-blured-dialog">
+    <Columns>
+        <RadzenDataGridColumn Property="@nameof(UserViewModel.Name)" Title="Név" />
+        <RadzenDataGridColumn Property="@nameof(UserViewModel.Email)" Title="Email" />
+        <RadzenDataGridColumn Property="@nameof(UserViewModel.NumberOfGasMeters)" Title="Gázórák száma" />
+    </Columns>
+</RadzenDataGrid>
+
+@code {
+
+    private List<UserViewModel> Users = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Users = await UserManager.Users
+        .Select(x => new UserViewModel()
+        {
+            Name = x.Name,
+            Email = x.Email,
+            NumberOfGasMeters = x.GasMeters.Count()
+        })
+        .ToListAsync();
+        StateHasChanged();
+    }
+
+    public class UserViewModel
+    {
+        public string Name { get; set; } = String.Empty;
+        public string Email { get; set; } = String.Empty;
+        public int NumberOfGasMeters { get; set; }
+    }
+}

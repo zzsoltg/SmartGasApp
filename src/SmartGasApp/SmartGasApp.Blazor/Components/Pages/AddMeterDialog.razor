@@ -1,0 +1,32 @@
+<div class="custom-dialog-container" style="display: flex; flex-direction: column; gap: var(--space-3);">
+    <div>
+        <label for="location" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Helyszín / Név</label>
+        <input id="location" type="text" @bind="model.Location" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary); background: rgba(255, 255, 255, 0.9);" placeholder="pl. Otthon - Földszint" />
+    </div>
+
+    <div>
+        <label for="serialNumber" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Gyári szám</label>
+        <input id="serialNumber" type="text" @bind="model.SerialNumber" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary); background: rgba(255, 255, 255, 0.9);" placeholder="pl. GZ-123456" />
+    </div>
+
+    <div>
+        <label for="currentRead" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Aktuális állás (m³)</label>
+        <input id="currentRead" type="number" @bind="model.CurrentRead" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary); background: rgba(255, 255, 255, 0.9);" />
+    </div>
+
+    <div>
+        <label for="address" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Helyszín</label>
+        <InputSelect id="address" @bind-Value="model.AddressId" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);">
+            <option value="">Válassz a mentett címeid közül!</option>
+            @foreach ( var address in addresses )
+            {
+                <option value="@address.Id">@address.City @address.StreetAndHouseNumber</option>
+            }
+        </InputSelect>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2);">
+        <button class="btn" style="background-color: var(--color-secondary); color: white;" @onclick="Cancel">Mégse</button>
+        <button class="btn btn-primary" @onclick="Save">Mentés</button>
+    </div>
+</div>

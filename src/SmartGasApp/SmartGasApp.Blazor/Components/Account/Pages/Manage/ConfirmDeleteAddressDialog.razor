@@ -1,0 +1,8 @@
+<div class="custom-dialog-container" style="display: flex; flex-direction: column; gap: var(--space-3);">
+    <p style="margin: 0; font-size: var(--font-size-md);">Biztosan törölni szeretnéd ezt a címet?</p>
+
+    <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2);">
+        <button class="btn" style="background-color: var(--color-secondary); color: white;" @onclick="Cancel">Mégse</button>
+        <button class="btn btn-primary" style="background-color: var(--color-danger); border-color: var(--color-danger);" @onclick="Confirm">Igen</button>
+    </div>
+</div>

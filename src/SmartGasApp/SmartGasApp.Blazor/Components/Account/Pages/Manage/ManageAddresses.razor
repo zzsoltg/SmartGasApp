@@ -1,0 +1,139 @@
+﻿@using SmartGasApp.Blazor.Repository.Interface
+@using System.Security.Claims
+@inject IAddressRepository AddressRepository
+@inject AuthenticationStateProvider AuthStateProvider
+@inject Radzen.DialogService DialogService
+@page "/Account/Manage/Addresses"
+@rendermode InteractiveServer
+
+<div class="flex-row gap-3" style="align-items: center; margin-bottom: var(--space-4);">
+    <h3 style="margin: 0;">Elmentett címek</h3>
+    <button class="btn btn-primary" aria-label="Új cím hozzáadása" @onclick="OpenAddAddressDialog">Új cím felvétele</button>
+</div>
+
+<RadzenDataGrid TItem="AddressViewModel" Data="@Addresses" class="custom-blured-dialog">
+    <Columns>
+        <RadzenDataGridColumn Property="@nameof(AddressViewModel.Country)" Title="Ország" />
+        <RadzenDataGridColumn Property="@nameof(AddressViewModel.City)" Title="Város" />
+        <RadzenDataGridColumn Property="@nameof(AddressViewModel.ZIPCode)" Title="Irányítószám" />
+        <RadzenDataGridColumn Property="@nameof(AddressViewModel.Details)" Title="Cím" />
+        <RadzenDataGridColumn Title="Műveletek" Width="100px">
+            <Template Context="address">
+                <button class="btn" style="background-color: var(--color-danger); color: white; padding: var(--space-1) var(--space-2); min-height: unset; font-size: 0.8rem;" @onclick="() => DeleteAddress(address)">Törlés</button>
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+
+@code {
+
+    public string _userId { get; set; } = String.Empty;
+    public List<AddressViewModel> Addresses = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        _userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!string.IsNullOrEmpty(_userId))
+        {
+            var addressesSavedToUser = await AddressRepository.GetAddressesByCustomerIdAsync(_userId);
+            Addresses = addressesSavedToUser.Select (x =>
+                new AddressViewModel()
+                {
+                    Id = x.Id,
+                    Country = x.Country,
+                    City = x.City,
+                    ZIPCode = x.ZipCode,
+                    Details = x.StreetAndHouseNumber
+                }
+            ).ToList();
+
+        }
+
+
+    }
+
+    private async Task OpenAddAddressDialog()
+    {
+        var result = await DialogService.OpenAsync<AddAddressDialog>("Új Cím Hozzáadása",
+            new Dictionary<string, object>(),
+            new Radzen.DialogOptions()
+            {
+                Width = "400px",
+                CssClass = "custom-blured-dialog"
+            });
+
+        if ( result is AddAddressDialog.AddressDialogModel newAddress )
+        {
+            var address = new SmartGasApp.Blazor.Data.Address
+            {
+                Id = Guid.NewGuid(),
+                CustomerId = _userId,
+                Country = newAddress.Country,
+                ZipCode = newAddress.ZIPCode,
+                City = newAddress.City,
+                StreetAndHouseNumber = newAddress.Details
+            };
+
+            await AddressRepository.AddAsync(address);
+
+            var displayAddress = new AddressViewModel
+            {
+                Id = address.Id,
+                Country = newAddress.Country,
+                ZIPCode = newAddress.ZIPCode,
+                City = newAddress.City,
+                Details = newAddress.Details
+            };
+
+            Addresses.Add(displayAddress);
+            Addresses = Addresses.ToList();
+            StateHasChanged();
+        }
+    }
+
+    private async Task DeleteAddress(AddressViewModel address)
+    {
+        var hasMeters = await AddressRepository.HasGasMetersAsync(address.Id);
+        if (hasMeters)
+        {
+            await DialogService.Alert("Ez a cím nem törölhető, mert gázóra van hozzárendelve.", "Sikertelen törlés", new Radzen.AlertOptions() 
+            { 
+               OkButtonText = "Rendben",
+                CssClass = "custom-blured-dialog"
+            });
+            return;
+        }
+
+        var result = await DialogService.OpenAsync<ConfirmDeleteAddressDialog>("Törlés",
+            new Dictionary<string, object>(),
+            new Radzen.DialogOptions()
+            {
+                Width = "400px",
+                CssClass = "custom-blured-dialog"
+            });
+
+        if ( result is bool confirmation && confirmation )
+        {
+            var dbAddress = await AddressRepository.GetByIdAsync(address.Id);
+            if ( dbAddress != null )
+            {
+                await AddressRepository.DeleteAsync(address.Id);
+            }
+
+            Addresses.Remove(address);
+            Addresses = Addresses.ToList();
+            StateHasChanged();
+        }
+    }
+
+    public class AddressViewModel
+    {
+        public Guid Id { get; set; }
+        public string Country { get; set; } = String.Empty;
+        public string City { get; set; } = String.Empty;
+        public string ZIPCode { get; set; } = String.Empty; 
+        public string Details { get; set; } = String.Empty; 
+    }
+}

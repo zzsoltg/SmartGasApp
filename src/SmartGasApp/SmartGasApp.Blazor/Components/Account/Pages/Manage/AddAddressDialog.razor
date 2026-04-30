@@ -1,0 +1,26 @@
+<div class="custom-dialog-container" style="display: flex; flex-direction: column; gap: var(--space-3);">
+    <div>
+        <label for="country" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Ország</label>
+        <input id="country" type="text" @bind="model.Country" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary); background: rgba(255, 255, 255, 0.9);" placeholder="pl. Magyarország" />
+    </div>
+
+    <div>
+        <label for="zipCode" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Irányítószám</label>
+        <input id="zipCode" type="text" @bind="model.ZIPCode" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary); background: rgba(255, 255, 255, 0.9);" placeholder="pl. 1234" />
+    </div>
+
+    <div>
+        <label for="city" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Város</label>
+        <input id="city" type="text" @bind="model.City" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary); background: rgba(255, 255, 255, 0.9);" placeholder="pl. Budapest" />
+    </div>
+
+    <div>
+        <label for="details" style="display: block; margin-bottom: var(--space-1); font-weight: 500;">Utca, házszám</label>
+        <input id="details" type="text" @bind="model.Details" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary); background: rgba(255, 255, 255, 0.9);" placeholder="pl. Fő utca 1." />
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2);">
+        <button class="btn" style="background-color: var(--color-secondary); color: white;" @onclick="Cancel">Mégse</button>
+        <button class="btn btn-primary" @onclick="Save">Mentés</button>
+    </div>
+</div>

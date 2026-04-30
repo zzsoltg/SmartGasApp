@@ -1,0 +1,21 @@
+@page "/Account/Manage/PersonalData"
+
+<PageTitle>Personal Data</PageTitle>
+
+<StatusMessage />
+
+<div class="dashboard-grid" style="display: flex; justify-content: center;">
+    <section class="card" aria-labelledby="profile-data-heading">
+        <h2 id="profile-data-heading">Személyes adatok törlése</h2>
+        <p>
+            <strong>A törlés véglegesen eltávolítja a fiókot!</strong>
+        </p>
+        <form action="Account/Manage/DownloadPersonalData" method="post">
+            <AntiforgeryToken />
+            <button class="btn btn-primary" type="submit">Adatok letöltése</button>
+        </form>
+        <p>
+            <a href="Account/Manage/DeletePersonalData" class="btn btn-danger">Fiók törlése</a>
+        </p>
+    </section>
+</div>

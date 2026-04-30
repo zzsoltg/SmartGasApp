@@ -1,0 +1,33 @@
+@page "/Account/Manage/DeletePersonalData"
+
+<PageTitle>Delete Personal Data</PageTitle>
+
+<StatusMessage Message="@message" />
+
+<div class="dashboard-grid" style="display: flex; justify-content: center;">
+    <section class="card" aria-labelledby="profile-data-heading">
+        <h2 id="profile-data-heading">Személyes adatok törlése</h2>
+
+        <div class="alert alert-warning" role="alert">
+            <p>
+                <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
+            </p>
+        </div>
+
+        <EditForm Model="Input" FormName="delete-user" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            
+            @if ( requirePassword )
+            {
+                <div class="flex-column">
+                    <label for="Input.Password" class="form-label">Password</label>
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="current-password" aria-required="true" placeholder="Please enter your password." />
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                </div>
+            }
+            
+            <button type="submit" class="w-100 btn btn-lg btn-primary" style="margin-top: 10px;">Adatok törlése</button>
+        </EditForm>
+    </section>
+</div>

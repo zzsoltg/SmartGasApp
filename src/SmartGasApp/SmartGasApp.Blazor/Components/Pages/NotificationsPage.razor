@@ -1,0 +1,102 @@
+@page "/ertesitesek"
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@using SmartGasApp.Blazor.Data
+@using SmartGasApp.Blazor.Repository.Interface
+@inject AuthenticationStateProvider AuthStateProvider
+@inject INotificationRepository NotificationRepository
+
+<PageTitle>Értesítések - SmartGasApp</PageTitle>
+
+<h1>Értesítések</h1>
+
+<section class="card" aria-labelledby="all-notifications-heading">
+    <h2 id="all-notifications-heading" class="visually-hidden">Minden értesítés</h2>
+    
+    @if (Notifications == null)
+    {
+        <p>Betöltés...</p>
+    }
+    else if (Notifications.Count == 0)
+    {
+        <p>Nincsenek értesítések.</p>
+    }
+    else
+    {
+        <div class="flex-column gap-3">
+            @foreach (var note in Notifications)
+            {
+                <div style="border-left: 4px solid @(note.IsRead ? "var(--color-secondary)" : "var(--color-primary)"); padding: var(--space-3); background: var(--color-surface); box-shadow: var(--shadow-sm); border-radius: var(--radius-sm);">
+                    <div class="flex-row" style="justify-content: space-between;">
+                        <h3 style="margin: 0; font-size: var(--font-size-md);">@(GetTitleForType(note.Type))</h3>
+                        <span style="font-size: var(--font-size-sm); color: var(--color-text-muted);">@note.CreatedAt.ToShortDateString()</span>
+                    </div>
+                    <p style="margin: var(--space-2) 0 0 0;">@note.Message</p>
+                    @if (!note.IsRead)
+                    {
+                        <div style="margin-top: var(--space-2); text-align: right;">
+                            <button class="btn btn-primary" style="font-size: var(--font-size-sm); padding: var(--space-1) var(--space-2); min-height: auto;" @onclick="() => MarkAsRead(note)">Olvasottnak jelöl</button>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private List<Notification> Notifications { get; set; } = new();
+    private string _userId = String.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        _userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+
+        if ( !string.IsNullOrEmpty(_userId) )
+        {
+            var allNotes = ( await NotificationRepository.GetAllNotificationsByCustomerIdAsync(_userId) ).ToList();
+            var unreadNotes = allNotes.Where(n => !n.IsRead).ToList();
+            var readNotes = allNotes.Where(n => n.IsRead).OrderByDescending(n => n.CreatedAt).ToList();
+            int neededReadNotes = Math.Max(0, 5 - unreadNotes.Count);
+
+            var readNotesToKeep = readNotes.Take(neededReadNotes).ToList();
+            var notesToDelete = readNotes.Skip(neededReadNotes).ToList();
+
+            foreach ( var note in notesToDelete )
+            {
+                await NotificationRepository.DeleteAsync(note.Id);
+            }
+
+            Notifications = unreadNotes
+                .Concat(readNotesToKeep)
+                .OrderByDescending(n => n.CreatedAt)
+                .ToList();
+        }
+        else
+        {
+            Notifications = new List<Notification>();
+        }
+    }
+
+    private async Task MarkAsRead(Notification note)
+    {
+        if (!note.IsRead)
+        {
+            await NotificationRepository.MarkAsReadAsync(note.Id);
+            note.IsRead = true;
+        }
+    }
+
+    private string GetTitleForType(NotificationType type)
+    {
+        return type switch
+        {
+            NotificationType.System => "Rendszerüzenet",
+            NotificationType.Approval => "Jóváhagyva",
+            NotificationType.Rejection => "Elutasítva",
+            NotificationType.Deadline => "Határidő",
+            _ => "Értesítés"
+        };
+    }
+}

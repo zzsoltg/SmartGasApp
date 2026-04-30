@@ -1,0 +1,65 @@
+@page "/elozmenyek"
+
+<PageTitle>Előzmények - SmartGasApp</PageTitle>
+
+<h1>Előzmények</h1>
+
+<section class="card" aria-labelledby="history-heading">
+    <h2 id="history-heading" class="visually-hidden">Mérőállás-történet</h2>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--color-primary);">
+                    <th style="padding: var(--space-2);">Dátum</th>
+                    <th style="padding: var(--space-2);">Gázóra</th>
+                    <th style="padding: var(--space-2);">Állás (m³)</th>
+                    <th style="padding: var(--space-2);">Státusz</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (History == null)
+                {
+                    <tr>
+                        <td colspan="4" style="padding: var(--space-2); text-align: center;">Betöltés...</td>
+                    </tr>
+                }
+                else if (History.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4" style="padding: var(--space-2); text-align: center;">Nincsenek korábbi bejelentések.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var record in History)
+                    {
+                        <tr style="border-bottom: 1px solid var(--color-secondary);">
+                            <td style="padding: var(--space-2);">@record.Date.ToShortDateString()</td>
+                            <td style="padding: var(--space-2);">@record.MeterId</td>
+                            <td style="padding: var(--space-2);">@record.Value</td>
+                            <td style="padding: var(--space-2);">
+                                @if (record.Status == SmartGasApp.Blazor.Utility.SD.Status_Approved)
+                                {
+                                    <span style="color: white; background-color: var(--color-success); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--font-size-sm);">@record.Status</span>
+                                }
+                                else if (record.Status == SmartGasApp.Blazor.Utility.SD.Status_Pending)
+                                {
+                                    <span style="color: black; background-color: var(--color-warning); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--font-size-sm);">@record.Status</span>
+                                }
+                                else if (record.Status == SmartGasApp.Blazor.Utility.SD.Status_Rejected)
+                                {
+                                    <span style="color: white; background-color: var(--color-danger); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--font-size-sm);">@record.Status</span>
+                                }
+                                else
+                                {
+                                    <span style="color: white; background-color: var(--color-danger); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--font-size-sm);">@record.Status</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

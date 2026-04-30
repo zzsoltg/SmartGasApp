@@ -1,0 +1,29 @@
+﻿@inherits LayoutComponentBase
+
+<RadzenComponents @rendermode="InteractiveServer" />
+<a href="#main-content" class="skip-link">Ugrás a tartalomra</a>
+
+<div class="app-container">
+    <header class="app-header">
+        <div class="brand">
+            <a href="/" aria-label="SmartGasApp Főoldal" style="font-size: var(--font-size-xl); font-weight: bold; color: var(--color-primary); text-decoration: none;">
+                <span aria-hidden="true">🔥</span> SmartGas
+            </a>
+        </div>
+        <NavMenu />
+        <HeaderUserMenu />
+    </header>
+
+    <main id="main-content" class="app-main">
+        <article>
+            @Body
+        </article>
+    </main>
+    <Footer />
+</div>
+
+<div id="blazor-error-ui" class="visually-hidden">
+    Hiba történt.
+    <a href="." class="reload">Újratöltés</a>
+    <span class="dismiss">🗙</span>
+</div>

@@ -1,0 +1,50 @@
+@page "/Account/Login"
+
+<PageTitle>Bejelentkezés</PageTitle>
+
+<h1>Bejelentkezés</h1>
+
+<div class="dashboard-grid" style="display: flex; justify-content: center;">
+    <section class="card" aria-labelledby="login-form-heading">
+        <StatusMessage Message="@errorMessage" />
+        <EditForm EditContext="editContext" method="post" OnSubmit="LoginUser" FormName="login">
+            <DataAnnotationsValidator />
+            <h2 id="login-form-heading">Fiók használata</h2>
+            <ValidationSummary class="text-danger" role="alert" />
+            
+            <div class="flex-column gap-3">
+                <div>
+                    <label for="Input.Email" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Email</label>
+                    <InputText @bind-Value="Input.Email" id="Input.Email" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="username webauthn" aria-required="true" placeholder="nev@pelda.hu" />
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />
+                </div>
+                <div>
+                    <label for="Input.Password" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Jelszó</label>
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="current-password" aria-required="true" placeholder="jelszó" />
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                </div>
+                <div class="checkbox">
+                    <label>
+                        <InputCheckbox @bind-Value="Input.RememberMe" style="accent-color: var(--color-primary);" />
+                        Emlékezz rám
+                    </label>
+                </div>
+                <div style="margin-top: var(--space-2);">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Bejelentkezés</button>
+                </div>
+
+                <div class="flex-column gap-2" style="margin-top: var(--space-3); border-top: 1px solid var(--color-secondary); padding-top: var(--space-3);">
+                    <p style="margin: 0;">
+                        <a href="Account/ForgotPassword">Elfelejtetted a jelszavad?</a>
+                    </p>
+                    <p style="margin: 0;">
+                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Regisztráció új felhasználóként</a>
+                    </p>
+                    <p style="margin: 0;">
+                        <a href="Account/ResendEmailConfirmation">Megerősítő email újraküldése</a>
+                    </p>
+                </div>
+            </div>
+        </EditForm>
+    </section>
+</div>

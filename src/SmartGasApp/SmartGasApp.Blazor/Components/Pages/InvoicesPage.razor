@@ -1,0 +1,107 @@
+@page "/szamlak"
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Identity
+@using SmartGasApp.Blazor.Data
+@using SmartGasApp.Blazor.Repository.Interface
+@inject IInvoiceRepository InvoiceRepository
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserManager<ApplicationUser> UserManager
+
+<PageTitle>Számlák - SmartGasApp</PageTitle>
+
+<h1>Számláim</h1>
+
+<section class="card" aria-labelledby="invoices-heading">
+    <h2 id="invoices-heading" class="visually-hidden">Számlák listája</h2>
+    
+    @if (Invoices == null)
+    {
+        <p aria-live="polite">Számlák betöltése...</p>
+    }
+    else if (Invoices.Count == 0)
+    {
+        <p>Jelenleg nincsenek elérhető számlák.</p>
+    }
+    else
+    {
+        <div class="dashboard-grid">
+            @foreach (var invoice in Invoices)
+            {
+                <div style="border: 1px solid var(--color-secondary); padding: var(--space-3); border-radius: var(--radius-sm);">
+                    <div class="flex-row" style="justify-content: space-between; margin-bottom: var(--space-2);">
+                        <span style="font-weight: bold;">Számlaszám: @invoice.InvoiceNumber</span>
+                        <span style="color: @(invoice.IsPaid ? "var(--color-success)" : "var(--color-danger)"); font-weight: bold;">
+                            @(invoice.IsPaid ? SmartGasApp.Blazor.Utility.SD.Invoice_Paid : SmartGasApp.Blazor.Utility.SD.Invoice_Unpaid)
+                        </span>
+                    </div>
+                    <p style="margin: 0;"><strong>Gázóra:</strong> @invoice.MeterId</p>
+                    <p style="margin: 0;"><strong>Összeg:</strong> @invoice.Amount Ft</p>
+                    <p style="margin: 0;"><strong>Határidő:</strong> @invoice.DueDate.ToShortDateString()</p>
+                    
+                    <div style="margin-top: var(--space-3);">
+                        @if (!invoice.IsPaid)
+                        {
+                            <button class="btn btn-primary" aria-label="Számla fizetése: @invoice.InvoiceNumber" @onclick="() => PayInvoice(invoice)">Fizetés</button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private List<InvoiceViewModel> Invoices { get; set; } = new();
+    private ApplicationUser? _currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity is not null && user.Identity.IsAuthenticated)
+        {
+            _currentUser = await UserManager.GetUserAsync(user);
+            if (_currentUser != null)
+            {
+                await LoadInvoices();
+            }
+        }
+    }
+
+    private async Task LoadInvoices()
+    {
+        if (_currentUser == null) return;
+        var invoices = await InvoiceRepository.GetInvoicesByCustomerIdAsync(_currentUser.Id);
+        Invoices = invoices.Select(i => new InvoiceViewModel
+        {
+            Id = i.Id,
+            InvoiceNumber = i.Id.ToString().Substring(0, 8).ToUpper(),
+            MeterId = i.GasMeter.SerialNumber,
+            Amount = i.Amount,
+            DueDate = i.DueDate,
+            IsPaid = i.IsPaid
+        }).ToList();
+    }
+
+    private async Task PayInvoice(InvoiceViewModel invoiceVm)
+    {
+        var invoice = await InvoiceRepository.GetByIdAsync(invoiceVm.Id);
+        if (invoice != null && !invoice.IsPaid)
+        {
+            invoice.IsPaid = true;
+            await InvoiceRepository.UpdateAsync(invoice);
+            await LoadInvoices();
+        }
+    }
+
+    public class InvoiceViewModel
+    {
+        public Guid Id { get; set; }
+        public string InvoiceNumber { get; set; } = "";
+        public string MeterId { get; set; } = "";
+        public decimal Amount { get; set; }
+        public DateTime DueDate { get; set; }
+        public bool IsPaid { get; set; }
+    }
+}

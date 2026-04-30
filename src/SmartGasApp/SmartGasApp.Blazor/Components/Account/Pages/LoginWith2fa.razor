@@ -1,0 +1,44 @@
+@page "/Account/LoginWith2fa"
+
+<PageTitle>Kétfaktoros hitelesítés</PageTitle>
+
+<h1>Kétfaktoros hitelesítés</h1>
+
+<div class="dashboard-grid">
+    <section class="card" aria-labelledby="two-factor-heading">
+        <h2 id="two-factor-heading" class="visually-hidden">Hitelesítő kód megadása</h2>
+        <StatusMessage Message="@message" />
+        <p>A bejelentkezés hitelesítő alkalmazással védett. Kérjük add meg a hitelesítő kódot az alábbi mezőben.</p>
+        
+        <EditForm Model="Input" FormName="login-with-2fa" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+            <input type="hidden" name="RememberMe" value="@RememberMe" />
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            
+            <div class="flex-column gap-3">
+                <div>
+                    <label for="Input.TwoFactorCode" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Hitelesítő kód</label>
+                    <InputText @bind-Value="Input.TwoFactorCode" id="Input.TwoFactorCode" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="off" />
+                    <ValidationMessage For="() => Input.TwoFactorCode" class="text-danger" />
+                </div>
+                <div class="checkbox">
+                    <label for="remember-machine">
+                        <InputCheckbox @bind-Value="Input.RememberMachine" id="remember-machine" style="accent-color: var(--color-primary);" />
+                        Emlékezzen erre a gépre
+                    </label>
+                </div>
+                <div style="margin-top: var(--space-2);">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Bejelentkezés</button>
+                </div>
+            </div>
+        </EditForm>
+        
+        <div style="margin-top: var(--space-4); border-top: 1px solid var(--color-secondary); padding-top: var(--space-3);">
+            <p style="margin: 0;">
+                Nincs hozzáférésed az eszközhöz? Ehelyett
+                <a href="Account/LoginWithRecoveryCode?ReturnUrl=@ReturnUrl">bejelentkezhetsz helyreállítási kóddal</a>.
+            </p>
+        </div>
+    </section>
+</div>

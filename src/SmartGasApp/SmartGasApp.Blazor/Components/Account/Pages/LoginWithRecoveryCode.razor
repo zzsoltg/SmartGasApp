@@ -1,0 +1,32 @@
+@page "/Account/LoginWithRecoveryCode"
+
+<PageTitle>Helyreállítási kód ellenőrzése</PageTitle>
+
+<h1>Helyreállítási kód ellenőrzése</h1>
+
+<div class="dashboard-grid">
+    <section class="card" aria-labelledby="recovery-code-heading">
+        <h2 id="recovery-code-heading" class="visually-hidden">Helyreállítási kód megadása</h2>
+        <StatusMessage Message="@message" />
+        <p>
+            Helyreállítási kóddal próbálsz bejelentkezni. Ezt a bejelentkezést a rendszer nem jegyzi meg, amíg 
+            egy hitelesítő alkalmazás kódját meg nem adod, vagy ki nem kapcsolod a kétfaktoros hitelesítést.
+        </p>
+        
+        <EditForm Model="Input" FormName="login-with-recovery-code" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+            
+            <div class="flex-column gap-3 mt-3">
+                <div>
+                    <label for="Input.RecoveryCode" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Helyreállítási kód</label>
+                    <InputText @bind-Value="Input.RecoveryCode" id="Input.RecoveryCode" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" autocomplete="off" placeholder="Helyreállítási kód" />
+                    <ValidationMessage For="() => Input.RecoveryCode" class="text-danger" />
+                </div>
+                <div style="margin-top: var(--space-2);">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Bejelentkezés</button>
+                </div>
+            </div>
+        </EditForm>
+    </section>
+</div>

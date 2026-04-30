@@ -1,0 +1,36 @@
+@page "/bejelentes"
+
+<PageTitle>Mérőállás Bejelentés - SmartGasApp</PageTitle>
+
+<h1>Mérőállás bejelentés</h1>
+
+<section class="card" aria-labelledby="reading-form-heading">
+    <h2 id="reading-form-heading" class="visually-hidden">Mérőállás űrlap</h2>
+    
+    <EditForm Model="ReadingModel" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="flex-column gap-3">
+            <div>
+                <label for="meterSelect" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Gázóra kiválasztása</label>
+                <InputSelect id="meterSelect" @bind-Value="ReadingModel.MeterId" style="width: 100%; padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);">
+                    <option value="">Válassz gázórát!</option>
+                    @foreach ( var meter in GasMetersOfUser)
+                    {
+                        <option value="@meter.Id">@meter.Location</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div>
+                <label for="readingValue" style="display: block; font-weight: bold; margin-bottom: var(--space-1);">Új mérőállás (m³)</label>
+                <InputNumber id="readingValue" @bind-Value="ReadingModel.Value" style="padding: var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--color-secondary);" />
+            </div>
+
+            <div style="margin-top: var(--space-3);">
+                <button type="submit" class="btn btn-primary" aria-label="Mérőállás beküldése">Beküldés</button>
+            </div>
+        </div>
+    </EditForm>
+</section>

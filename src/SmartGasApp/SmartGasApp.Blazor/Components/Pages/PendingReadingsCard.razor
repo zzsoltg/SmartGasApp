@@ -1,0 +1,47 @@
+<section class="card" aria-labelledby="pending-heading">
+    <h2 id="pending-heading">Függőben lévő bejelentések</h2>
+    
+    @if (PendingReadings == null)
+    {
+        <p aria-live="polite">Adatok betöltése...</p>
+    }
+    else if (PendingReadings.Count == 0)
+    {
+        <p>Jelenleg nincsenek függőben lévő bejelentések.</p>
+    }
+    else
+    {
+        <div class="flex-column gap-3">
+
+            @{
+                int counter = 0;
+                foreach ( var reading in PendingReadings )
+                {
+                    if (counter >= 2)
+                    {
+                        break;
+                    }
+
+                    <div style="background-color: var(--color-warning); color: #000; padding: var(--space-3); border-radius: var(--radius-sm);">
+                        <p style="margin: 0;"><strong>@reading.SerialNumber</strong> (@reading.Date.ToShortDateString())</p>
+                        <p style="margin: 0;">Jelentett állás: @reading.Value m³</p>
+                        <p style="margin: 0; font-size: var(--font-size-sm);">Folyamatban lévő ellenőrzés...</p>
+                    </div>
+
+                    counter++;
+                }
+
+                if (counter >= 2)
+                {
+                    <p>Figyelem! További bejelentések függőben! Tekintsd meg őket az <a href="elozmenyek">Előzmények</a> oldalon!</p>
+                }
+            }
+
+            
+        </div>
+    }
+    
+    <div style="margin-top: var(--space-4);">
+        <a href="bejelentes" class="btn btn-primary" aria-label="Új mérőállás jelentése">Új bejelentés</a>
+    </div>
+</section>

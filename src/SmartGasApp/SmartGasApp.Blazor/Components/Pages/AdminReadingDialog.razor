@@ -1,0 +1,204 @@
+﻿@using SmartGasApp.Blazor.Repository
+@using SmartGasApp.Blazor.Repository.Interface
+@inject IReadingRepository ReadingRepository
+@inject IGasMeterRepository GasMeterRepository
+@inject IInvoiceRepository InvoiceRepository
+@inject INotificationRepository NotificationRepository
+@inject DialogService DialogService
+@inject NotificationService NotificationService 
+<RadzenDataGrid TItem="ReadingModel" AllowRowSelectOnRowClick="true" 
+    Data="@ReadingModels" SelectionMode="DataGridSelectionMode.Multiple" class="custom-blured-dialog" @bind-Value=@SelectedModels>
+    <Columns>
+        <RadzenDataGridColumn Property="@nameof(ReadingModel.Submitter)" Title="Submitter" />
+        <RadzenDataGridColumn Property="@nameof(ReadingModel.SerialNumber)" Title="Serial number" />
+        <RadzenDataGridColumn Property="@nameof(ReadingModel.Value)" Title="Value" />
+    </Columns>
+</RadzenDataGrid>
+
+<div style=" margin-top: 20px;">
+    <button class="btn btn-primary" style="background-color: var(--color-danger); color: white;" @onclick=DeclineAsync>Elutasítás</button>
+    <button class="btn btn-primary" @onclick=SubmitAsync>Jóváhagyás</button>
+</div>
+
+@code {
+    public List<ReadingModel> ReadingModels { get; set; } = [];
+    public IList<ReadingModel> SelectedModels { get; set; } = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var readings = await ReadingRepository.GetPendingReadingsAsync();
+
+        ReadingModels = readings.Select(x =>
+            new ReadingModel
+            {
+                ReadingId = x.Id,
+                GasMeterId = x.GasMeterId,
+                Submitter = x.Submitter.Name,
+                SerialNumber = x.GasMeter.SerialNumber,
+                Value = x.Value
+            }
+        ).ToList();
+        StateHasChanged();
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (!SelectedModels.Any()) 
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Warning,
+                Summary = "Figyelmeztetés",
+                Detail = "Nincs kiválasztva egyetlen bejelentés sem!",
+                Duration = 4000
+            });
+            return; 
+        }
+
+        try
+        {
+            foreach (var reading in SelectedModels)
+            {
+                var readingToModify = await ReadingRepository.GetByIdAsync(reading.ReadingId);
+                if (readingToModify == null) continue;
+
+                readingToModify.Status = Data.ReadingStatus.Approved;
+                await ReadingRepository.UpdateAsync(readingToModify);
+
+                var gasMeterToModify = await GasMeterRepository.GetByIdAsync(reading.GasMeterId);
+                if (gasMeterToModify == null) continue;
+
+                decimal consumption = reading.Value - gasMeterToModify.InitialReading;
+                if (consumption < 0) consumption = 0;
+
+                var invoice = new Data.Invoice
+                {
+                    Id = Guid.NewGuid(),
+                    ReadingId = reading.ReadingId,
+                    GasMeterId = reading.GasMeterId,
+                    PeriodStart = DateTime.Now.AddMonths(-1),
+                    PeriodEnd = DateTime.Now,
+                    DueDate = DateTime.Now.AddDays(15),
+                    Consumption = consumption,
+                    Amount = consumption * 110, // Assuming 110 Ft / m3
+                    IsPaid = false
+                };
+                await InvoiceRepository.AddAsync(invoice);
+
+                gasMeterToModify.InitialReading = reading.Value;
+                await GasMeterRepository.UpdateAsync(gasMeterToModify);
+
+                await NotificationRepository.AddAsync(new Data.Notification
+                {
+                    Id = Guid.NewGuid(),
+                    Type = Data.NotificationType.Approval,
+                    Message = $"A(z) {reading.SerialNumber} gyári számú mérőóra állása jóváhagyva.",
+                    IsRead = false,
+                    CreatedAt = DateTime.Now,
+                    CustomerId = readingToModify.SubmitterId,
+                    RelatedReadingId = reading.ReadingId
+                });
+
+                await NotificationRepository.AddAsync(new Data.Notification
+                {
+                    Id = Guid.NewGuid(),
+                    Type = Data.NotificationType.System,
+                    Message = $"Új számla érkezett a(z) {reading.SerialNumber} mérőórához.",
+                    IsRead = false,
+                    CreatedAt = DateTime.Now,
+                    CustomerId = readingToModify.SubmitterId,
+                    RelatedReadingId = reading.ReadingId
+                });
+            }
+
+            // Siker üzenet
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Sikeres jóváhagyás",
+                Detail = $"{SelectedModels.Count} db bejelentés feldolgozva és számlázva.",
+                Duration = 4000
+            });
+
+            DialogService.Close(true); 
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Hiba: {ex.Message}");
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Hiba történt",
+                Detail = "Nem sikerült a jóváhagyás. Kérlek próbáld újra!",
+                Duration = 6000
+            });
+        }
+    }
+
+    public async Task DeclineAsync()
+    {
+        if (!SelectedModels.Any()) 
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Warning,
+                Summary = "Figyelmeztetés",
+                Detail = "Nincs kiválasztva egyetlen bejelentés sem!",
+                Duration = 4000
+            });
+            return; 
+        }
+
+        try
+        {
+            foreach ( var reading in SelectedModels )
+            {
+                var readingToModify = await ReadingRepository.GetByIdAsync(reading.ReadingId);
+                readingToModify.Status = Data.ReadingStatus.Rejected;
+                await ReadingRepository.UpdateAsync(readingToModify);
+
+                await NotificationRepository.AddAsync(new Data.Notification
+                {
+                    Id = Guid.NewGuid(),
+                    Type = Data.NotificationType.Rejection,
+                    Message = $"A(z) {reading.SerialNumber} gyári számú mérőóra állása elutasítva.",
+                    IsRead = false,
+                    CreatedAt = DateTime.Now,
+                    CustomerId = readingToModify.SubmitterId,
+                    RelatedReadingId = reading.ReadingId
+                });
+            }
+
+            // Siker üzenet az elutasításról
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success, // Vagy Info, ha nem akarod zölddel jelezni az elutasítást
+                Summary = "Sikeres elutasítás",
+                Detail = $"{SelectedModels.Count} db bejelentés elutasítva.",
+                Duration = 4000
+            });
+
+            DialogService.Close(true);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Hiba: {ex.Message}");
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Hiba történt",
+                Detail = "Nem sikerült az elutasítás. Kérlek próbáld újra!",
+                Duration = 6000
+            });
+        }
+    }
+
+    public class ReadingModel
+    {
+        public Guid ReadingId { get; set; }
+        public Guid GasMeterId { get; set; }
+        public string Submitter { get; set; } = String.Empty;
+        public string SerialNumber { get; set; } = String.Empty;
+        public decimal Value { get; set; }
+    }
+}

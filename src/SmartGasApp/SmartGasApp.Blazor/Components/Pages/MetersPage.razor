@@ -1,0 +1,39 @@
+@page "/gazorak"
+
+<PageTitle>Gázóráim - SmartGasApp</PageTitle>
+
+<div class="flex-row gap-3" style="align-items: center; margin-bottom: var(--space-4);">
+    <h1 style="margin: 0;">Gázóráim</h1>
+    <button class="btn btn-primary" aria-label="Új gázóra hozzáadása" @onclick="OpenAddMeterDialog">Új óra felvétele</button>
+</div>
+
+<section class="card" aria-labelledby="meters-list-heading">
+    <h2 id="meters-list-heading" class="visually-hidden">Regisztrált gázórák listája</h2>
+    
+    @if (Meters == null)
+    {
+        <p aria-live="polite">Adatok betöltése...</p>
+    }
+    else if (Meters.Count == 0)
+    {
+        <p>Nincs még regisztrált gázóra. Kattints az "Új óra felvétele" gombra a kezdéshez.</p>
+    }
+    else
+    {
+        <div class="dashboard-grid">
+            @foreach (var meter in Meters)
+            {
+                <div style="border: 1px solid var(--color-secondary); padding: var(--space-3); border-radius: var(--radius-sm);">
+                    <h3>@meter.Location</h3>
+                    <p><strong>Gyári szám:</strong> @meter.SerialNumber</p>
+                    <p><strong>Aktuális állás:</strong> @meter.CurrentRead m³</p>
+                    <p><strong>Cím:</strong> @meter.Address.City, @meter.Address.StreetAndHouseNumber</p>
+                    <div class="flex-row gap-2" style="margin-top: var(--space-3);">
+                        <button class="btn btn-primary" style="padding: var(--space-1) var(--space-3); min-height: unset;" @onclick="() => EditMeter(meter)">Szerkesztés</button>
+                        <button class="btn" style="background-color: var(--color-danger); color: white; padding: var(--space-1) var(--space-3); min-height: unset;" @onclick="() => DeleteMeter(meter)">Törlés</button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

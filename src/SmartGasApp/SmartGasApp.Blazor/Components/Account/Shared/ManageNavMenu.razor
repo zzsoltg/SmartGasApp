@@ -1,0 +1,45 @@
+<div class="app-header user-menu" style="display: flex; justify-content: center;">
+
+        <nav class="app-nav" >
+            <NavLink class="nav-link" href="Account/Manage" Match="NavLinkMatch.All">Adatok</NavLink>
+            <NavLink class="nav-link" href="Account/Manage/Addresses">Címek</NavLink>
+            <NavLink class="nav-link" href="Account/Manage/Email">Email</NavLink>
+            <NavLink class="nav-link" href="Account/Manage/ChangePassword">Jelszó</NavLink>
+            <NavLink class="nav-link" href="Account/Manage/PersonalData">Fiók törlése</NavLink>
+        </nav>
+</div>
+
+
+<style>
+    .nav-container {
+        display: contents;
+    }
+
+    .navbar-toggler-btn {
+        display: none;
+        background: transparent;
+        color: var(--color-primary, #1b6ec2);
+        border: 2px solid var(--color-primary, #1b6ec2);
+        padding: 0.25rem 0.5rem;
+        font-size: 1.5rem;
+        border-radius: var(--radius-sm, 0.25rem);
+        cursor: pointer;
+        margin-bottom: 0;
+    }
+
+    @@media (max-width: 1023.98px) {
+        .navbar-toggler-btn {
+            display: block;
+            order: 3;
+        }
+
+        .app-nav {
+            order: 4;
+            width: 100%;
+        }
+
+            .app-nav.collapsed {
+                display: none;
+            }
+    }
+</style>
